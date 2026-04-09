@@ -1,0 +1,112 @@
+.status-tracker {
+  max-width: 640px;
+  margin: 24px auto;
+}
+
+.tracker-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: var(--text-secondary);
+}
+
+.tracker-error {
+  color: var(--emotion-color);
+  font-weight: 500;
+  text-align: center;
+  padding: 12px;
+}
+
+.tracker-error-detail {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 400;
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 107, 107, 0.08);
+  border-radius: 6px;
+  word-break: break-all;
+}
+
+.stages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex: 1;
+  opacity: 0.4;
+  transition: opacity 0.3s;
+}
+
+.stage.done,
+.stage.active {
+  opacity: 1;
+}
+
+.stage-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  transition: all 0.3s;
+}
+
+.stage.active .stage-icon {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+  animation: pulse-glow 1.5s infinite;
+}
+
+.stage.done .stage-icon {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  font-weight: bold;
+}
+
+.stage-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.stage.active .stage-label {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.stage-connector {
+  display: none; /* connectors handled by flex gap */
+}
+
+.pulse-bar {
+  margin-top: 20px;
+  height: 4px;
+  background: var(--bg-secondary);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.pulse-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--game-color));
+  border-radius: 2px;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px var(--accent-glow); }
+  50% { box-shadow: 0 0 20px var(--accent-glow); }
+}

@@ -1,0 +1,44 @@
+.graph-viewer {
+  margin: 24px auto;
+  padding: 16px;
+  min-height: 500px;
+}
+
+.graph-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 0 8px;
+}
+
+.graph-header h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.graph-legend {
+  display: flex;
+  gap: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.graph-container {
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-primary);
+}

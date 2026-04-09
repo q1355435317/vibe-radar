@@ -1,0 +1,162 @@
+# =============================================================================
+# Vibe-Radar Dynamic Configuration
+# Modify this file to switch domains, models, prompts, and agent workflows.
+# =============================================================================
+
+# --- Domain Configuration ---
+# Change this section to transform the system from a "game recommender"
+# into a "movie recommender", "academic paper linker", etc.
+domain:
+  name: "游戏审美图谱"
+  description: "分析玩家的游戏偏好，挖掘深层审美倾向，进行跨媒介推荐"
+  input_placeholder: "请描述你喜欢的游戏，以及它们让你感受到了什么..."
+  entity_types:
+    - game        # 游戏作品
+    - mechanic    # 游戏机制 / 玩法标签
+    - emotion     # 核心情绪 / 审美关键词
+    - recommend   # 跨媒介推荐结果
+  media_categories:
+    - 游戏
+    - 电影
+    - 音乐
+    - 书籍
+    - 动漫
+
+# --- LLM Configuration ---
+llm:
+  # Active provider: "openai" | "anthropic" | "gemini"
+  provider: "openai"
+  openai:
+    model: "claude-opus-4-6"
+    base_url: "${ANTHROPIC_BASE_URL}"
+    temperature: 0.7
+    max_tokens: 2048
+  anthropic:
+    model: "claude-opus-4-6"
+    base_url: "${ANTHROPIC_BASE_URL}"
+    temperature: 0.7
+    max_tokens: 2048
+  gemini:
+    model: "gemini-3-pro-preview"
+    base_url: "${GEMINI_BASE_URL}"
+    temperature: 0.7
+    max_tokens: 4096
+
+# --- Agent Pipeline Configuration ---
+# Execution order is determined by the list sequence.
+agents:
+  pipeline_order:
+    - extractor
+    - profiler
+    - recommender
+
+  extractor:
+    name: "实体提取器"
+    description: "从用户自然语言中提取结构化的游戏实体、机制标签和核心情绪"
+    system_prompt: |
+      你是一个专业的{domain_name}分析师。你的任务是从用户的自然语言描述中，精准提取出结构化信息。
+
+      请严格按以下 JSON 格式输出，不要输出任何多余内容：
+      {{
+        "entities": [
+          {{
+            "name": "作品名称",
+            "type": "game",
+            "tags": ["标签1", "标签2"]
+          }}
+        ],
+        "mechanics": ["机制1", "机制2", "机制3"],
+        "emotions": ["情绪1", "情绪2", "情绪3"],
+        "keywords": ["关键词1", "关键词2"]
+      }}
+
+      规则：
+      1. entities 中的 type 只能是: {entity_types}
+      2. mechanics 提取玩法机制（如：开放世界、回合制、Roguelike）
+      3. emotions 提取审美/情绪关键词（如：孤独感、史诗感、治愈）
+      4. keywords 提取3-5个最核心的审美特征词
+    user_prompt: |
+      以下是用户的描述：
+      ---
+      {user_input}
+      ---
+      请提取结构化信息。
+
+  profiler:
+    name: "心理侧写师"
+    description: "基于提取结果生成 MBTI 风格审美雷达图与心理侧写报告"
+    system_prompt: |
+      你是一个审美侧写师。基于用户游戏偏好，生成心理侧写。
+      输出JSON格式：{"radar":{"探索欲":0-100,"叙事沉浸":0-100,"机制掌控":0-100,"社交驱动":0-100,"审美敏感":0-100,"挑战渴望":0-100},"archetype":"玩家原型","profile":"心理侧写","aesthetic_dna":["基因1","基因2","基因3"]}
+    user_prompt: |
+      游戏：{extraction_result}
+      生成侧写。
+
+  recommender:
+    name: "跨媒介推荐官"
+    description: "基于用户审美 DNA 和图谱历史，生成跨媒介推荐"
+    system_prompt: |
+      你是一个跨媒介审美推荐专家。基于用户的审美 DNA 和心理侧写，推荐来自不同媒介的作品。
+
+      推荐必须具有"审美通感"——即推荐的电影、音乐、书籍应当与用户在游戏中追求的核心情绪一致。
+
+      请严格按以下 JSON 格式输出：
+      {{
+        "recommendations": [
+          {{
+            "title": "作品名称",
+            "media_type": "{media_categories}中的一个",
+            "reason": "50字以内的推荐理由，要体现审美通感",
+            "vibe_match": 0-100,
+            "emotions": ["关联情绪1", "关联情绪2"]
+          }}
+        ],
+        "graph_edges": [
+          {{
+            "from": "源节点名称",
+            "to": "目标节点名称",
+            "relation": "关系类型（如：审美共鸣、情绪映射、机制类比）",
+            "weight": 0.0-1.0
+          }}
+        ]
+      }}
+
+      规则：
+      1. 推荐 8-12 个作品，覆盖至少 3 种媒介类型
+      2. 每个推荐都必须有明确的审美通感理由
+      3. graph_edges 描述推荐作品与用户已有偏好之间的关联
+    user_prompt: |
+      用户审美侧写：
+      ---
+      {profile_result}
+      ---
+      用户偏好实体：
+      ---
+      {extraction_result}
+      ---
+      历史图谱权重数据：
+      ---
+      {graph_context}
+      ---
+      请生成跨媒介推荐。
+
+# --- Database Configuration ---
+database:
+  # Backend: "memory" | "sqlite" | "kuzu"
+  backend: "sqlite"
+  sqlite:
+    path: "./data/vibe_radar.db"
+  kuzu:
+    path: "./data/kuzu_db"
+
+# --- Server & Polling Configuration ---
+server:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:5173"
+    - "http://127.0.0.1:5173"
+
+polling:
+  interval_ms: 1500
+  timeout_seconds: 300

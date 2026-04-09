@@ -1,0 +1,21 @@
+.app {
+  min-height: 100vh;
+  padding: 48px 24px;
+}
+
+.app-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.error-banner {
+  max-width: 640px;
+  margin: 16px auto;
+  padding: 12px 20px;
+  background: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  border-radius: 8px;
+  color: var(--emotion-color);
+  text-align: center;
+  font-size: 0.9rem;
+}
